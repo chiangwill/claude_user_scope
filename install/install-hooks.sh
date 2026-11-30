@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Idempotent installer for hooks managed by this repo.
 # Patches ~/.claude/settings.json to wire up hooks whose absolute paths
-# depend on the local machine (node binary, user $HOME).
+# depend on the local machine (node binary, user $HOME), and sets statusLine
+# to the repo's statusline.sh (symlinked by bootstrap.sh).
 #
 # Run after bootstrap.sh, or any time after adding a new hook entry below.
 
@@ -151,6 +152,20 @@ merge_permissions() {
   fi
 }
 
+# Set statusLine only when absent, so a hand-tuned per-machine value survives.
+set_statusline() {
+  local cmd="bash ~/.claude/statusline.sh"
+  if jq -e '.statusLine' "$SETTINGS" >/dev/null; then
+    log "statusLine already set — skip"
+    return 0
+  fi
+  backup
+  local tmp
+  tmp="$(mktemp)"
+  jq --arg cmd "$cmd" '.statusLine = { type: "command", command: $cmd }' "$SETTINGS" > "$tmp"
+  mv "$tmp" "$SETTINGS"
+  log "Set statusLine → statusline.sh"
+}
 
 # ---------- Hooks managed by this repo ----------
 
@@ -158,6 +173,9 @@ merge_permissions() {
 # node-based hook in this repo executes (effect lands on next session).
 add_sessionstart_hook "$REPO_DIR/hooks/selfheal-hook-paths.sh" 5 "Healing hook paths..."
 add_sessionstart_hook "$REPO_DIR/hooks/dotclaude-nag.sh"        5 "Checking dotclaude sync..."
+
+# ---------- Status line ----------
+set_statusline
 
 # ---------- Permissions managed by this repo ----------
 merge_permissions allow
