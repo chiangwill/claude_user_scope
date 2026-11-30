@@ -1,0 +1,22 @@
+# Portable permissions.ask patterns, merged into ~/.claude/settings.local.json
+# by hooks/selfheal-hook-paths.sh on every session start (union, idempotent).
+#
+# Ask rules prompt every time, in every mode including bypassPermissions and
+# auto (content-matching ask rules always fall back to a prompt). They are
+# checked before allow, so the rtk-rewritten forms below win over the
+# `Bash(rtk git *)` allow pattern.
+#
+# Not a security boundary: `bash -c "git push"` is not matched.
+# rm -rf / reset --hard / force push are left to the blast-radius mod.
+#
+# Format: one Claude Code permission pattern per line.
+# Lines starting with # and blank lines are ignored.
+
+# Changes visible to others: confirm at the moment of execution.
+Bash(git push *)
+# git -C <path> push, which the prefix form misses
+Bash(git * push *)
+Bash(rtk git push *)
+Bash(rtk git * push *)
+Bash(gh pr create *)
+Bash(gh pr merge *)

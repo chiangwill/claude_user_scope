@@ -3,7 +3,9 @@
 #   1. env.CLAUDE_CODE_PLUGIN_DIRS = every mods/<name>/ in this repo without a
 #      .off file, so mods load on any launch (plain `claude`, aliases, desktop)
 #      instead of only via --plugin-dir. Repo path self-locates from this script.
-#   2. Node binary path in hook commands, for "stale node path after nvm
+#   2. permissions.{allow,deny,ask} in settings.local.json: union-merge the
+#      patterns from install/permissions-<key>.txt (never removes entries).
+#   3. Node binary path in hook commands, for "stale node path after nvm
 #      upgrade / new machine". Only patches commands whose first quoted token
 #      ends in "/node".
 # Effect lands on the NEXT session start (settings for the current session are
@@ -18,7 +20,8 @@ SETTINGS="$CLAUDE_DIR/settings.json"
 command -v jq >/dev/null 2>&1 || exit 0
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODS_DIR="$(dirname "$SCRIPT_DIR")/mods"
+REPO_DIR="$(dirname "$SCRIPT_DIR")"
+MODS_DIR="$REPO_DIR/mods"
 
 sync_mod_dirs() {
   [[ -d "$MODS_DIR" ]] || return 0
@@ -49,6 +52,42 @@ sync_mod_dirs() {
 }
 
 sync_mod_dirs
+
+# Usage: merge_permissions <allow|deny|ask>
+merge_permissions() {
+  local key="$1"
+  local list="$REPO_DIR/install/permissions-$key.txt"
+  local local_settings="$CLAUDE_DIR/settings.local.json"
+  local json_array missing tmp
+
+  [[ -f "$list" ]] || return 0
+  json_array=$(grep -Ev '^\s*(#|$)' "$list" | jq -R -s 'split("\n") | map(select(length > 0))')
+  [[ "$json_array" == "[]" ]] && return 0
+  [[ -f "$local_settings" ]] || echo '{"permissions":{}}' > "$local_settings"
+
+  missing=$(jq -r --arg k "$key" --argjson new "$json_array" '
+    ($new - (.permissions[$k] // [])) | length
+  ' "$local_settings")
+  [[ "$missing" -eq 0 ]] && return 0
+
+  cp "$local_settings" "$local_settings.bak.selfheal.$(date +%s)"
+  tmp="$(mktemp)"
+  jq --arg k "$key" --argjson new "$json_array" '
+    .permissions = (.permissions // {})
+    | .permissions[$k] = ((.permissions[$k] // []) + $new | unique)
+  ' "$local_settings" > "$tmp"
+  if [[ -s "$tmp" ]] && jq -e . "$tmp" >/dev/null 2>&1; then
+    mv "$tmp" "$local_settings"
+    echo "🔧 selfheal: merged $missing pattern(s) into permissions.$key (effective next session)"
+  else
+    rm -f "$tmp"
+    echo "⚠️  selfheal: jq output invalid, settings.local.json untouched" >&2
+  fi
+}
+
+merge_permissions allow
+merge_permissions deny
+merge_permissions ask
 
 # Resolve current node binary (nvm-aware)
 if [[ -s "$HOME/.nvm/nvm.sh" ]]; then

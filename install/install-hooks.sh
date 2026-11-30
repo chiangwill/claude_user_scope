@@ -103,55 +103,6 @@ add_sessionstart_hook() {
   log "Added SessionStart → $(basename "$script")"
 }
 
-# Merge portable permissions.<key> patterns into ~/.claude/settings.local.json.
-# Idempotent (union, drops duplicates). Lines starting with # and blank lines
-# in the source file are ignored.
-# Usage: merge_permissions <allow|deny> [list-file]
-merge_permissions() {
-  local key="$1"
-  local list="${2:-$REPO_DIR/install/permissions-$key.txt}"
-  local local_settings="$CLAUDE_DIR/settings.local.json"
-
-  [[ -f "$list" ]] || { log "no $list — skip"; return 0; }
-
-  local json_array
-  json_array=$(grep -Ev '^\s*(#|$)' "$list" | jq -R -s 'split("\n") | map(select(length > 0))')
-  if [[ -z "$json_array" || "$json_array" == "[]" ]]; then
-    log "$(basename "$list") empty — skip"
-    return 0
-  fi
-
-  if [[ ! -f "$local_settings" ]]; then
-    echo '{"permissions":{}}' > "$local_settings"
-  fi
-
-  local missing
-  missing=$(jq -r --arg k "$key" --argjson new "$json_array" '
-    ($new - (.permissions[$k] // [])) | length
-  ' "$local_settings")
-
-  if [[ "$missing" -eq 0 ]]; then
-    log "permissions.$key already contains all patterns from $(basename "$list") — skip"
-    return 0
-  fi
-
-  cp "$local_settings" "$local_settings.bak.$(date +%s)"
-  local tmp
-  tmp="$(mktemp)"
-  jq --arg k "$key" --argjson new "$json_array" '
-    .permissions = (.permissions // {})
-    | .permissions[$k] = ((.permissions[$k] // []) + $new | unique)
-  ' "$local_settings" > "$tmp"
-
-  if [[ -s "$tmp" ]] && jq -e . "$tmp" >/dev/null 2>&1; then
-    mv "$tmp" "$local_settings"
-    log "merged $missing pattern(s) into permissions.$key"
-  else
-    rm -f "$tmp"
-    warn "jq output invalid, settings.local.json untouched"
-  fi
-}
-
 # Set statusLine only when absent, so a hand-tuned per-machine value survives.
 set_statusline() {
   local cmd="bash ~/.claude/statusline.sh"
@@ -177,11 +128,7 @@ add_sessionstart_hook "$REPO_DIR/hooks/dotclaude-nag.sh"        5 "Checking dotc
 # ---------- Status line ----------
 set_statusline
 
-# ---------- Permissions managed by this repo ----------
-merge_permissions allow
-merge_permissions deny
-
-# Apply selfheal now (mods plugin dirs, node paths) instead of waiting for the first session.
+# Apply selfheal now (mods plugin dirs, permissions, node paths) instead of waiting for the first session.
 bash "$REPO_DIR/hooks/selfheal-hook-paths.sh"
 
 log "Done. Restart Claude Code session for changes to take effect."

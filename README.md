@@ -15,7 +15,7 @@ bash ~/will/dotclaude/install/bootstrap.sh
 2. Installs nvm + Node LTS + npm globals
 3. Clones gstack
 4. Symlinks `~/.claude/*` → `~/will/dotclaude/*`
-5. Patches `settings.json` with managed hooks + portable permissions (`install/install-hooks.sh`)
+5. Patches `settings.json` with managed hooks + statusLine (`install/install-hooks.sh`), then runs `hooks/selfheal-hook-paths.sh` (mods plugin dirs, portable permissions)
 6. Registers marketplaces + installs plugins via `claude` CLI (`install/install-plugins.sh`)
 
 No manual paste step. Re-running is safe — every installer is idempotent.
@@ -136,6 +136,7 @@ For a single-user personal config this is currently an accepted risk.
 │   ├── Brewfile
 │   ├── permissions-allow.txt
 │   ├── permissions-deny.txt
+│   ├── permissions-ask.txt
 │   ├── npm-global.txt
 │   ├── marketplaces.txt
 │   └── plugins.txt
