@@ -8,7 +8,7 @@
 # 第一行附加（有資料才顯示）：
 #   context 進度條後 ~Nm＝依目前消耗速率估計 context 滿載剩餘時間（≥2 分鐘且 ≥30% 才估）
 #   5h/7d 額度後 ↻＝重置倒數（>48h 以天計）；cache＝prompt cache 剩餘時間（<60s 變黃）；🔒N＝secret-redactor 本 session 累計遮蔽數
-#   （redactor 計數來自 /tmp/claude-redactor-<session_id>，由 ~/mods/secret-redactor 寫入）
+#   （redactor 計數來自 /tmp/claude-redactor-<session_id>，由 ~/will/dotclaude/mods/secret-redactor 寫入）
 #
 # 環境變數：
 #   CLAUDE_STATUSLINE_ASCII=1     退回純 ASCII
