@@ -5,7 +5,11 @@
 #      instead of only via --plugin-dir. Repo path self-locates from this script.
 #   2. permissions.{allow,deny,ask} in settings.local.json: union-merge the
 #      patterns from install/permissions-<key>.txt (never removes entries).
-#   3. Node binary path in hook commands, for "stale node path after nvm
+#   3. Stop hook for agent-check-stop.sh (blocks finishing while checks fail in
+#      repos with a .harden file), added once if missing.
+#   4. ~/.claude/skills/<name> symlinks for repo skills that have none yet, so a
+#      skill added on one machine shows up on the other after a pull.
+#   5. Node binary path in hook commands, for "stale node path after nvm
 #      upgrade / new machine". Only patches commands whose first quoted token
 #      ends in "/node".
 # Effect lands on the NEXT session start (settings for the current session are
@@ -88,6 +92,47 @@ merge_permissions() {
 merge_permissions allow
 merge_permissions deny
 merge_permissions ask
+
+ensure_stop_hook() {
+  local script="$SCRIPT_DIR/agent-check-stop.sh" tmp
+  [[ -f "$script" ]] || return 0
+  jq -e --arg s "$script" '
+    (.hooks.Stop // []) | map(.hooks[]?.command // "") | any(contains($s))
+  ' "$SETTINGS" >/dev/null && return 0
+
+  cp "$SETTINGS" "$SETTINGS.bak.selfheal.$(date +%s)"
+  tmp="$(mktemp)"
+  jq --arg cmd "bash \"$script\"" '
+    .hooks = (.hooks // {})
+    | .hooks.Stop = ((.hooks.Stop // []) + [{ hooks: [{ type: "command", command: $cmd, timeout: 180 }] }])
+  ' "$SETTINGS" > "$tmp"
+  if [[ -s "$tmp" ]] && jq -e . "$tmp" >/dev/null 2>&1; then
+    mv "$tmp" "$SETTINGS"
+    echo "🔧 selfheal: added agent-check Stop hook (effective next session)"
+  else
+    rm -f "$tmp"
+    echo "⚠️  selfheal: jq output invalid, settings.json untouched" >&2
+  fi
+}
+
+ensure_stop_hook
+
+link_new_skills() {
+  local d name added=()
+  mkdir -p "$CLAUDE_DIR/skills"
+  shopt -s nullglob
+  for d in "$REPO_DIR"/skills/*/; do
+    name="$(basename "$d")"
+    [[ -e "$CLAUDE_DIR/skills/$name" || -L "$CLAUDE_DIR/skills/$name" ]] && continue
+    ln -s "${d%/}" "$CLAUDE_DIR/skills/$name"
+    added+=("$name")
+  done
+  shopt -u nullglob
+  (( ${#added[@]} )) && echo "🔧 selfheal: linked skill(s): ${added[*]}"
+  return 0
+}
+
+link_new_skills
 
 # Resolve current node binary (nvm-aware)
 if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
