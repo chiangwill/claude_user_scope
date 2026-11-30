@@ -24,7 +24,7 @@ Parse `ARGUMENTS` (the text after `/dotclaude`). First token = action:
 | `/dotclaude add agent <name>` | `$REPO/bin/add-agent <name>` | Creates `$REPO/agents/<name>.md` with frontmatter template. Agent visible immediately (agents/ is a dir symlink). |
 | `/dotclaude add skill <name>` | `$REPO/bin/add-skill <name>` | Creates `$REPO/skills/<name>/SKILL.md` + symlinks `~/.claude/skills/<name>`. |
 | `/dotclaude sync [msg]` | `$REPO/bin/sync [msg]` | `git add -A && git commit -m "$msg" && git push`. Default msg: `update`. |
-| `/dotclaude pull` | `$REPO/bin/pull` | `git pull` in the repo. |
+| `/dotclaude pull` | `$REPO/bin/pull` | `git pull` in the repo, then run selfheal so the next launch picks up settings. |
 | `/dotclaude status` | `cd $REPO && git status` | Show what's modified. |
 | `/dotclaude evolve` | `$REPO/bin/evolve` | List feedback memories not yet promoted into `~/.claude/CLAUDE.md`, then walk the user through promotion. |
 

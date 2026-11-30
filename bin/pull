@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Pull latest changes from remote.
+# Pull latest changes from remote, then run selfheal so settings.json, skill
+# links and permissions are current before the next Claude Code launch (the
+# SessionStart run of selfheal only takes effect one session later).
 # Repo location self-locates from this script, so any clone path/depth works.
 # Usage: pull
 set -euo pipefail
@@ -8,3 +10,4 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="${REPO_DIR:-$(dirname "$script_dir")}"
 cd "$repo"
 git pull
+bash "$repo/hooks/selfheal-hook-paths.sh"
