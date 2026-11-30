@@ -1,0 +1,6 @@
+# Library ast-grep rules: language-agnostic custom checks promoted from
+# projects by the learn-rule skill. Every rule needs a test in rule-tests/.
+ruleDirs:
+  - rules
+testConfigs:
+  - testDir: rule-tests

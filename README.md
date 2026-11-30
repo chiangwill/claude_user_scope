@@ -60,6 +60,10 @@ Add new one: drop `agents/<name>.md`, commit, push. New machine picks it up via 
 
 Add new one: drop `hooks/<name>.sh`, wire it into `settings.json`'s `hooks` block, commit, push.
 
+## Harden
+
+`harden/` is a growing library of deterministic checks (curated ruff settings, framework profiles, ast-grep rules), run by `bin/agent-check` and enforced by the `agent-check-stop.sh` Stop hook in any repo with a `.harden` file. Set a repo up with the `harden` skill; corrections become checks via `learn-rule`. See `harden/README.md`.
+
 ## Mods
 
 Claude Code mods live in `mods/<name>/`. The `selfheal-hook-paths.sh` SessionStart hook writes every folder without `.off` into `env.CLAUDE_CODE_PLUGIN_DIRS` in `~/.claude/settings.json`, so mods load on any launch command (plain `claude`, `claude-web`, desktop app). Add one: drop a folder in `mods/`. Skip one: `touch mods/<name>/.off`. Changes take effect from the second session after (first one rewrites settings).

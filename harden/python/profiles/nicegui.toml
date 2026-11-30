@@ -1,0 +1,10 @@
+# Apply when: nicegui in dependencies.
+# SIM117: nested `with` is the element tree; flattening hides UI structure.
+#
+# Keep B023 on: handlers defined in a loop that close over an element built
+# later in the loop bind the LAST element.
+# Fix with the event arg (`def h(e): e.sender...`, nicegui passes it when the
+# handler has a param without default) or default-arg binding.
+
+[lint]
+extend-ignore = ["SIM117"]

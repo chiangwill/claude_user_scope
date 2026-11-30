@@ -1,0 +1,21 @@
+# Base ruff rule set every Python project starts from.
+# Copy into the project's pyproject.toml under [tool.ruff.lint] (CI must not
+# depend on this repo), then layer the matching profiles/ on top.
+#
+# Picked for signal on agent-written code: bugs (B), naive datetimes (DTZ),
+# security (S), blocking calls in async (ASYNC), stray prints (T20),
+# commented-out code (ERA), simplifications (SIM), modern syntax (UP),
+# ruff-specific (RUF), banned APIs (TID251, filled in per project).
+# E501 is left to the formatter; only E4/E7/E9 from pycodestyle.
+
+[lint]
+select = ["E4", "E7", "E9", "F", "B", "DTZ", "S", "ASYNC", "T20", "ERA", "SIM", "UP", "RUF", "TID"]
+
+[lint.per-file-ignores]
+# S101: tests assert. S105/S106: fixture passwords.
+# ERA001: "# module: func" section headers parse as annotations. Seen in a real project.
+"tests/**" = ["S101", "S105", "S106", "ERA001"]
+
+# Per-project banned APIs go here, each with a msg naming the replacement:
+# [lint.flake8-tidy-imports.banned-api]
+# "requests.get".msg = "Use <project http wrapper>: it sets timeout and retry."

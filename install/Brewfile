@@ -1,6 +1,7 @@
 tap "hashicorp/tap"
 # Automate deployment, configuration, and upgrading
 brew "ansible"
+brew "ast-grep"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Container runtimes on MacOS (and Linux) with minimal setup

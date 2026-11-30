@@ -1,0 +1,5 @@
+# Apply when: UI or prompt strings contain Chinese/Japanese/Korean text.
+# RUF001-003 flag full-width punctuation (，：！) as ambiguous characters.
+
+[lint]
+extend-ignore = ["RUF001", "RUF002", "RUF003"]
