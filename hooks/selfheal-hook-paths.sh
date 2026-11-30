@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# SessionStart hook: re-resolve node binary path in settings.json hook commands.
-# Heals "stale node path after nvm upgrade / new machine" silently.
-#
-# Scope: only patches commands whose first quoted token ends in "/node".
-# Effect lands on the NEXT session start (hook list for current session is
-# already queued from the on-disk settings.json before any hook runs).
+# SessionStart hook: heal machine-specific bits of settings.json silently.
+#   1. env.CLAUDE_CODE_PLUGIN_DIRS = every mods/<name>/ in this repo without a
+#      .off file, so mods load on any launch (plain `claude`, aliases, desktop)
+#      instead of only via --plugin-dir. Repo path self-locates from this script.
+#   2. Node binary path in hook commands, for "stale node path after nvm
+#      upgrade / new machine". Only patches commands whose first quoted token
+#      ends in "/node".
+# Effect lands on the NEXT session start (settings for the current session are
+# already loaded before any hook runs).
 
 set -euo pipefail
 
@@ -13,6 +16,39 @@ SETTINGS="$CLAUDE_DIR/settings.json"
 
 [[ -f "$SETTINGS" ]] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODS_DIR="$(dirname "$SCRIPT_DIR")/mods"
+
+sync_mod_dirs() {
+  [[ -d "$MODS_DIR" ]] || return 0
+  local dirs=() d want have tmp
+  shopt -s nullglob
+  for d in "$MODS_DIR"/*/; do
+    d="${d%/}"
+    [[ -f "$d/.claude-plugin/plugin.json" && ! -e "$d/.off" ]] && dirs+=("$d")
+  done
+  shopt -u nullglob
+  want="$(IFS=:; echo "${dirs[*]-}")"
+  have="$(jq -r '.env.CLAUDE_CODE_PLUGIN_DIRS // ""' "$SETTINGS")"
+  [[ "$want" == "$have" ]] && return 0
+
+  cp "$SETTINGS" "$SETTINGS.bak.selfheal.$(date +%s)"
+  tmp="$(mktemp)"
+  jq --arg v "$want" '
+    if $v == "" then del(.env.CLAUDE_CODE_PLUGIN_DIRS)
+    else .env = ((.env // {}) + { CLAUDE_CODE_PLUGIN_DIRS: $v }) end
+  ' "$SETTINGS" > "$tmp"
+  if [[ -s "$tmp" ]] && jq -e . "$tmp" >/dev/null 2>&1; then
+    mv "$tmp" "$SETTINGS"
+    echo "🔧 selfheal: mods → ${#dirs[@]} plugin dir(s) (effective next session)"
+  else
+    rm -f "$tmp"
+    echo "⚠️  selfheal: jq output invalid, settings.json untouched" >&2
+  fi
+}
+
+sync_mod_dirs
 
 # Resolve current node binary (nvm-aware)
 if [[ -s "$HOME/.nvm/nvm.sh" ]]; then

@@ -181,4 +181,7 @@ set_statusline
 merge_permissions allow
 merge_permissions deny
 
+# Apply selfheal now (mods plugin dirs, node paths) instead of waiting for the first session.
+bash "$REPO_DIR/hooks/selfheal-hook-paths.sh"
+
 log "Done. Restart Claude Code session for changes to take effect."

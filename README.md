@@ -62,7 +62,7 @@ Add new one: drop `hooks/<name>.sh`, wire it into `settings.json`'s `hooks` bloc
 
 ## Mods
 
-Claude Code mods live in `mods/<name>/` and are loaded by the `claude-web` function in `~/will/dotfiles/zsh/zshrc` (`--plugin-dir` for each folder). Add one: drop a folder in `mods/`. Skip one: `touch mods/<name>/.off`.
+Claude Code mods live in `mods/<name>/`. The `selfheal-hook-paths.sh` SessionStart hook writes every folder without `.off` into `env.CLAUDE_CODE_PLUGIN_DIRS` in `~/.claude/settings.json`, so mods load on any launch command (plain `claude`, `claude-web`, desktop app). Add one: drop a folder in `mods/`. Skip one: `touch mods/<name>/.off`. Changes take effect from the second session after (first one rewrites settings).
 
 - `secret-redactor` — redacts secrets from tool output and @ attachments
 - `command-guard` — denies DROP/TRUNCATE, `curl | sh`, `chmod -R 777`
