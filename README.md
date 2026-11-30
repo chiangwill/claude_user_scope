@@ -122,6 +122,7 @@ For a single-user personal config this is currently an accepted risk.
 ├── CLAUDE.md
 ├── MANIFEST.md
 ├── README.md (this)
+├── statusline.sh
 ├── .gitignore
 ├── agents/
 │   ├── cheap-lookup.md
@@ -147,6 +148,7 @@ For a single-user personal config this is currently an accepted risk.
 ├── CLAUDE.md   → ~/will/dotclaude/CLAUDE.md
 ├── MANIFEST.md → ~/will/dotclaude/MANIFEST.md
 ├── README.md   → ~/will/dotclaude/README.md
+├── statusline.sh → ~/will/dotclaude/statusline.sh
 ├── .gitignore  → ~/will/dotclaude/.gitignore
 ├── settings.json   (machine-local)
 ├── sessions/       (machine-local)
