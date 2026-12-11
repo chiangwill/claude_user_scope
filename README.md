@@ -13,10 +13,9 @@ bash ~/will/dotclaude/install/bootstrap.sh
 `bootstrap.sh`:
 1. Installs Homebrew + entries from `install/Brewfile` (formulae + casks + taps)
 2. Installs nvm + Node LTS + npm globals
-3. Clones gstack
-4. Symlinks `~/.claude/*` → `~/will/dotclaude/*`
-5. Patches `settings.json` with managed hooks + statusLine (`install/install-hooks.sh`), then runs `hooks/selfheal-hook-paths.sh` (mods plugin dirs, portable permissions)
-6. Registers marketplaces + installs plugins via `claude` CLI (`install/install-plugins.sh`)
+3. Symlinks `~/.claude/*` → `~/will/dotclaude/*`
+4. Patches `settings.json` with managed hooks + statusLine (`install/install-hooks.sh`), then runs `hooks/selfheal-hook-paths.sh` (mods plugin dirs, portable permissions)
+5. Registers marketplaces + installs plugins via `claude` CLI (`install/install-plugins.sh`)
 
 No manual paste step. Re-running is safe — every installer is idempotent.
 
@@ -79,28 +78,7 @@ Claude Code mods live in `mods/<name>/`. The `selfheal-hook-paths.sh` SessionSta
 
 ## Skills (your own)
 
-Put each skill in `skills/<name>/SKILL.md`. `bootstrap.sh` symlinks each into `~/.claude/skills/<name>` (won't touch gstack or other third-party skills already installed).
-
-Third-party skills:
-- `gstack` — update via `/gstack-upgrade` or `cd ~/.claude/skills/gstack && git pull && ./setup`
-
-  ⚠️ On 2026-09-02 the 35 unused gstack wrappers below were removed from
-  `~/.claude/skills/` (bodies remain under `skills/gstack/`, so a wrapper is
-  restored by re-symlinking it). **An upgrade reinstalls them — re-remove after
-  running `/gstack-upgrade`:**
-
-  ```
-  ios-clean ios-design-review ios-fix ios-qa ios-sync
-  setup-gbrain sync-gbrain
-  canary land-and-deploy landing-report setup-deploy
-  design-consultation design-html design-review design-shotgun
-  plan-ceo-review plan-design-review plan-devex-review plan-eng-review plan-tune autoplan
-  browse scrape skillify setup-browser-cookies pair-agent open-gstack-browser
-  benchmark benchmark-models office-hours cso devex-review codex retro connect-chrome
-  ```
-
-  They were dropped because none had ever been invoked and each SKILL.md body is
-  20–27k tokens if mis-triggered.
+Put each skill in `skills/<name>/SKILL.md`. `bootstrap.sh` symlinks each into `~/.claude/skills/<name>` (won't touch third-party skills already installed).
 
 ## Known limitations
 

@@ -2,7 +2,7 @@
 
 Snapshot of installed tools. Used by `env-sync` agent to restore on new machines.
 
-**Last updated:** 2026-09-03
+**Last updated:** 2026-12-11
 
 ---
 
@@ -13,13 +13,12 @@ Snapshot of installed tools. Used by `env-sync` agent to restore on new machines
 | Homebrew | `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` |
 | nvm | `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh \| bash` |
 | Claude Code | `npm install -g @anthropic-ai/claude-code` |
-| gstack (skills) | `git clone https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup` |
 
 ## Tracked package lists
 
 - `install/Brewfile` — brew formulae + casks + taps (60 entries, `brew leaves` only)
 - `install/npm-global.txt` — npm globals (8)
-- `install/claude-skills.txt` — claude skills (29)
+- `install/claude-skills.txt` — claude skills (10)
 - `install/plugins.txt` — Claude Code plugins (1)
 - `install/marketplaces.txt` — Claude Code marketplaces (2)
 - `install/permissions-allow.txt` — portable `permissions.allow` patterns merged into `settings.local.json` (11)
@@ -68,6 +67,8 @@ Tracked in this repo under `skills/`, symlinked into `~/.claude/skills/<name>`:
 - `grill-with-docs`
 - `grilling`
 - `handoff`
+- `harden`
+- `learn-rule`
 - `research`
 
 Add new ones with `bin/add-skill <name>` (creates the dir + symlink).

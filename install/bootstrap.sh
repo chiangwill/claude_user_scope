@@ -4,8 +4,7 @@
 # Flow:
 #   1. Install Homebrew + brew packages
 #   2. Install nvm + Node LTS + npm globals
-#   3. Install gstack
-#   4. Symlink ~/.claude/{agents,install,CLAUDE.md,RTK.md,MANIFEST.md,README.md,.gitignore}
+#   3. Symlink ~/.claude/{agents,install,CLAUDE.md,RTK.md,MANIFEST.md,README.md,.gitignore}
 #      to this repo (so all machines share the same source via git)
 #
 # Run AFTER cloning this repo (any path/depth works — REPO_DIR self-locates):
@@ -70,17 +69,7 @@ if [[ -f "$REPO_DIR/install/npm-global.txt" ]]; then
   done < "$REPO_DIR/install/npm-global.txt"
 fi
 
-# ---------- 4. gstack (skill source) ----------
-if [[ ! -d "$CLAUDE_DIR/skills/gstack" ]]; then
-  log "Installing gstack..."
-  mkdir -p "$CLAUDE_DIR/skills"
-  if try "gstack clone" git clone https://github.com/garrytan/gstack.git "$CLAUDE_DIR/skills/gstack" \
-     && [[ -d "$CLAUDE_DIR/skills/gstack" ]]; then
-    try "gstack setup" bash -c "cd '$CLAUDE_DIR/skills/gstack' && ./setup"
-  fi
-fi
-
-# ---------- 5. Symlink repo into ~/.claude ----------
+# ---------- 4. Symlink repo into ~/.claude ----------
 log "Linking ~/.claude to $REPO_DIR ..."
 mkdir -p "$CLAUDE_DIR"
 
@@ -104,7 +93,7 @@ link "$REPO_DIR/MANIFEST.md" "$CLAUDE_DIR/MANIFEST.md"
 link "$REPO_DIR/README.md"   "$CLAUDE_DIR/README.md"
 link "$REPO_DIR/.gitignore"  "$CLAUDE_DIR/.gitignore"
 
-# Per-skill symlinks (don't touch gstack or other third-party skills)
+# Per-skill symlinks (don't touch third-party skills)
 mkdir -p "$CLAUDE_DIR/skills"
 if [[ -d "$REPO_DIR/skills" ]]; then
   for skill_dir in "$REPO_DIR/skills"/*/; do
@@ -114,13 +103,13 @@ if [[ -d "$REPO_DIR/skills" ]]; then
   done
 fi
 
-# ---------- 6. Wire up hooks into settings.json ----------
+# ---------- 5. Wire up hooks into settings.json ----------
 if [[ -x "$REPO_DIR/install/install-hooks.sh" ]]; then
   log "Installing hooks into settings.json..."
   "$REPO_DIR/install/install-hooks.sh" || warn "install-hooks.sh failed (non-fatal)"
 fi
 
-# ---------- 7. Register marketplaces + install plugins via claude CLI ----------
+# ---------- 6. Register marketplaces + install plugins via claude CLI ----------
 if [[ -x "$REPO_DIR/install/install-plugins.sh" ]]; then
   log "Registering marketplaces and installing plugins..."
   "$REPO_DIR/install/install-plugins.sh" || warn "install-plugins.sh failed (non-fatal)"
